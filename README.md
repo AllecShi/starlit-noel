@@ -8,6 +8,8 @@ A three-dimensional Christmas tree that comes apart into a rotating spiral galax
 
 ## Controls
 
+The tree starts rotating automatically. Dragging, zooming, scattering, gathering and resetting the view all preserve the rotation setting. Only the orbit button or its Space shortcut toggles it. With rotation paused, drag to set a viewing angle and release to hold it.
+
 | Action | Touch or mouse | Keyboard |
 | --- | --- | --- |
 | Rotate and tilt | Drag the scene | Arrow keys |

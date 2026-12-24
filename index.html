@@ -1664,8 +1664,7 @@ const state = {
   aspect: 1
 };
 const contacts = new Map();
-let spin = !reduce.matches,
-  velocity = 0,
+let spin = true,
   zoomGoal = 1,
   flight = null,
   gesture,
@@ -1686,10 +1685,9 @@ const updateZoom = (amount) => {
   zoomGoal = clamp(amount, 0.55, 2.45);
   dirty = true;
 };
-function auto(on) {
-  spin = on;
-  velocity = 0;
-  $('spin').setAttribute('aria-pressed', String(on));
+function toggleSpin() {
+  spin = !spin;
+  $('spin').setAttribute('aria-pressed', String(spin));
 }
 function tell(name) {
   const t = $('toast');
@@ -1733,7 +1731,6 @@ function reset() {
   updateZoom(1);
   state.pitch = 0.105;
   state.yaw = -0.28;
-  auto(!reduce.matches);
   morph(0);
 }
 function size() {
@@ -1783,7 +1780,6 @@ function boot() {
     renderer.draw(state);
   }
   root.classList.remove('loading');
-  auto(spin);
   refreshMorph();
   if (smallDevice && innerHeight > innerWidth * 1.76 && innerHeight > 710) {
     setTimeout(() => {
@@ -1811,13 +1807,8 @@ function tick(now) {
   if (reduce.matches && !spin && !dirty && !flight && abs(zoomGoal - state.zoom) < 0.0001) return;
   if (!reduce.matches || spin) state.time += dt;
   state.static = reduce.matches;
-  if (!contacts.size) {
-    if (spin) state.yaw += dt * 0.146;
-    else if (abs(velocity) > 0.001) {
-      state.yaw += velocity * dt;
-      velocity *= exp(-5.3 * dt);
-    }
-  }
+  // Gestures add to the current angle without interrupting the turn.
+  if (spin) state.yaw += dt * 0.146;
   if (flight) {
     flight.elapsed += dt;
     const u = min(1, flight.elapsed / flight.duration);
@@ -1859,7 +1850,7 @@ function freshGesture() {
     gesture = null;
     return;
   }
-  gesture = { x: a.x, y: a.y, start: performance.now(), moved: false };
+  gesture = { x: a.x, y: a.y, moved: false };
   if (b) {
     gesture.gap = max(1, hypot(b.x - a.x, b.y - a.y));
     gesture.zoom = zoomGoal;
@@ -1869,8 +1860,7 @@ stage.addEventListener('pointerdown', (ev) => {
   if (ev.pointerType === 'mouse' && ev.button !== 0) return;
   ev.preventDefault();
   stage.setPointerCapture(ev.pointerId);
-  contacts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, time: ev.timeStamp });
-  velocity = 0;
+  contacts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
   freshGesture();
   stage.classList.add('drag');
 });
@@ -1879,40 +1869,32 @@ stage.addEventListener('pointermove', (ev) => {
   if (!a) return;
   ev.preventDefault();
   const dx = ev.clientX - a.x,
-    dy = ev.clientY - a.y,
-    elapsed = max(5, ev.timeStamp - a.time);
+    dy = ev.clientY - a.y;
   a.x = ev.clientX;
   a.y = ev.clientY;
-  a.time = ev.timeStamp;
   if (contacts.size >= 2) {
     const [first, second] = contacts.values();
     const len = hypot(second.x - first.x, second.y - first.y);
     updateZoom((gesture.zoom * len) / gesture.gap);
     state.zoom = zoomGoal;
-    velocity = 0;
   } else {
     if (!gesture.moved && hypot(a.x - gesture.x, a.y - gesture.y) < 2) return;
-    if (!gesture.moved) auto(false);
     gesture.moved = true;
     const u = clamp(min(stage.clientWidth, stage.clientHeight), 310, 960);
-    const turn = (dx * 5.8) / u;
-    state.yaw += turn;
+    state.yaw += (dx * 5.8) / u;
     state.pitch = clamp(state.pitch + (dy * 2.24) / u, -0.24, 1.23);
-    velocity = reduce.matches ? 0 : lerp(velocity, clamp((turn * 1000) / elapsed, -3.9, 3.9), 0.42);
     dirty = true;
   }
 });
 let lastTap = null;
 function release(ev) {
   if (!contacts.has(ev.pointerId)) return;
-  const contact = contacts.get(ev.pointerId);
   if (!gesture.moved && contacts.size === 1 && !userMotion && ev.type === 'pointerup') {
     if (lastTap && ev.timeStamp - lastTap.time < 325 && hypot(ev.clientX - lastTap.x, ev.clientY - lastTap.y) < 28) {
       toggle();
       lastTap = null;
     } else lastTap = { x: ev.clientX, y: ev.clientY, time: ev.timeStamp };
   } else lastTap = null;
-  if (ev.timeStamp - contact.time > 72 || ev.type !== 'pointerup') velocity = 0;
   if (contacts.size > 1) userMotion = true;
   contacts.delete(ev.pointerId);
   freshGesture();
@@ -1935,7 +1917,7 @@ stage.addEventListener('contextmenu', (ev) => ev.preventDefault());
 for (const name of ['gesturestart', 'gesturechange', 'gestureend'])
   stage.addEventListener(name, (ev) => ev.preventDefault(), { passive: false });
 
-$('spin').onclick = () => auto(!spin);
+$('spin').onclick = toggleSpin;
 $('smaller').onclick = () => updateZoom(zoomGoal - 0.15);
 $('bigger').onclick = () => updateZoom(zoomGoal + 0.15);
 $('value').onclick = () => updateZoom(1);
@@ -2006,12 +1988,10 @@ document.addEventListener('keydown', (e) => {
   switch (key) {
     case 'arrowleft':
     case 'arrowright':
-      auto(false);
       state.yaw += key === 'arrowleft' ? -0.135 : 0.135;
       break;
     case 'arrowup':
     case 'arrowdown':
-      auto(false);
       state.pitch = clamp(state.pitch + (key === 'arrowup' ? -0.07 : 0.07), -0.24, 1.23);
       break;
     case '=':
@@ -2025,7 +2005,7 @@ document.addEventListener('keydown', (e) => {
       toggle();
       break;
     case ' ':
-      auto(!spin);
+      toggleSpin();
       break;
     case 'f':
       fullscreen();
@@ -2055,7 +2035,6 @@ window.addEventListener('resize', () => {
 });
 window.addEventListener('blur', () => {
   contacts.clear();
-  velocity = 0;
   userMotion = false;
   stage.classList.remove('drag');
 });
@@ -2070,7 +2049,6 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 reduce.addEventListener?.('change', () => {
-  auto(!reduce.matches);
   dirty = true;
 });
 /* PREVIEW_HOOK */
