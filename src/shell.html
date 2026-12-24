@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030915">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Starlit Noël · 星尘圣诞树</title>
+<meta name="description" content="指尖旋转圣诞树，让万千粒子散成星系，再聚成一树星光。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='0' y='0' width='64' height='64' rx='14' fill='%23040e1b'/%3E%3Cpath d='m32 5 7 18 20 2-16 13 5 20-16-11-17 11 6-20L5 25l20-2Z' fill='%23ffdb86'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Vibes;src:url(data:font/ttf;base64,@@FONT@@) format("truetype");unicode-range:U+0000-00FF;font-display:swap}
+@@STYLES@@
+@@LABELS@@
+</style>
+</head>
+<body class="loading">
+<main id="stage" aria-label="3D 粒子圣诞树，拖动旋转，滚轮或双指缩放">
+<canvas id="art" role="img" aria-label="Starlit Noël"></canvas>
+</main>
+<header class="ui">
+ <h1><svg class="crest" viewBox="0 0 40 48"><path d="M19 1C20.6 18 24 23 38 24C24 25 20 28 19 47C17 28 14 25 0 24C14 23 17 20 19 1Z" fill="currentColor" stroke="none"/><path d="m4 10 7 7m15 14 7 7m-29 0 7-7M30 5v11m-5-5h10"/></svg>Starlit Noël</h1>
+ <div class="tools">
+  <button id="reset" aria-label="复位" title="复位 · R"><svg viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M4.5 9.7a8.1 8.1 0 1 1 .6 6.1"/></svg></button>
+  <button id="save" aria-label="保存画面" title="保存画面 · S"><svg viewBox="0 0 24 24"><path d="M4 6.8h3l1.75-2.6h6.5L17 6.8h3c1.1 0 2 .9 2 2v9.1c0 1.1-.9 2-2 2H4a2 2 0 0 1-2-2V8.8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.9" r="4"/></svg></button>
+  <button id="full" aria-label="沉浸全屏" title="沉浸全屏 · F" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8.6 3.8H4v4.6M15.4 3.8H20v4.6M8.6 20.2H4v-4.6m11.4 4.6H20v-4.6"/></svg></button>
+ </div>
+</header>
+<footer class="ui">
+ <div id="palettes" role="group" aria-label="配色">
+  <button class="swatch evergreen" aria-label="松绿鎏金" aria-pressed="true" title="松绿鎏金 · 1" data-theme="0"><i></i></button>
+  <button class="swatch ice" aria-label="极光冰蓝" aria-pressed="false" title="极光冰蓝 · 2" data-theme="1"><i></i></button>
+  <button class="swatch rose" aria-label="玫瑰星云" aria-pressed="false" title="玫瑰星云 · 3" data-theme="2"><i></i></button>
+ </div>
+ <div id="dock">
+  <button id="spin" aria-pressed="true" aria-label="自动旋转" title="自动旋转 · 空格"><svg viewBox="0 0 24 24"><path d="M7.1 16.4C4 15.6 2 14 2 12c0-2.9 4.5-5.2 10-5.2s10 2.3 10 5.2c0 2.4-3.2 4.5-7.7 5"/><path d="m16.8 13.6-3.4 3.5 4.2 2.5M12 3.1v9.4"/></svg><span class="label" data-art="rotate"></span></button>
+  <div class="divider"></div>
+  <div class="zoom" role="group" aria-label="缩放">
+   <button id="smaller" aria-label="缩小" title="缩小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+   <button id="value" aria-label="恢复原始大小" title="恢复原始大小">100%</button>
+   <button id="bigger" aria-label="放大" title="放大"><svg viewBox="0 0 24 24"><path d="M5 12h14m-7 7V5"/></svg></button>
+  </div>
+  <div class="divider"></div>
+  <input id="morph" type="range" min="0" max="1000" value="0" aria-label="散开程度" title="拖动控制散开程度">
+  <button id="burst" aria-label="散开" title="散开 · Enter">
+   <svg class="scatter" viewBox="0 0 24 24"><path d="M12 7v-5m-2.5 2L12 1.5 14.5 4M12 17v5m-2.5-2L12 22.5l2.5-2.5M7 12H2m2-2.5L1.5 12 4 14.5M17 12h5m-2-2.5 2.5 2.5-2.5 2.5"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>
+   <svg class="gather" viewBox="0 0 24 24"><path d="m3.1 3.1 5.5 5.5h-4m4-4v4m12.3-5.5-5.5 5.5h4m-4-4v4M3.1 20.9l5.5-5.5h-4m4 4v-4m12.3 5.5-5.5-5.5h4m-4 4v-4"/></svg>
+   <span class="label" data-art="burst"></span>
+  </button>
+ </div>
+ <aside class="help"><span class="label" data-art="desktop"></span><span class="label" data-art="touch"></span></aside>
+</footer>
+<div id="splash" aria-hidden="true"><i></i></div>
+<div id="toast" role="status"><span class="label" data-art="saved"></span></div>
+<button id="restore" aria-label="退出沉浸模式" title="退出沉浸模式"><svg viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button>
+<script>
+'use strict';
+(()=>{
+@@CODE@@
+})();
+</script>
+<!-- Great Vibes. @@LICENSE@@ -->
+</body>
+</html>
