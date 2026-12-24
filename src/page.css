@@ -147,6 +147,17 @@ h1 {
   backdrop-filter: blur(13px);
   -webkit-backdrop-filter: blur(13px);
 }
+#music[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: #ffdfa280;
+}
+#music[aria-pressed='true'] .muted {
+  display: none;
+}
+#music .muted {
+  paint-order: stroke;
+  stroke-width: 1.9;
+}
 footer {
   bottom: calc(var(--bottom) + env(safe-area-inset-bottom));
   height: 62px;
@@ -529,6 +540,15 @@ body.loading .ui {
   }
   #value {
     width: 41px;
+  }
+}
+@media (max-width: 348px) {
+  h1 {
+    font-size: 21px;
+    gap: 5px;
+  }
+  .tools {
+    gap: 3px;
   }
 }
 @media (max-height: 550px) and (orientation: landscape) {

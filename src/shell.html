@@ -21,6 +21,9 @@
 <header class="ui">
  <h1><svg class="crest" viewBox="0 0 40 48"><path d="M19 1C20.6 18 24 23 38 24C24 25 20 28 19 47C17 28 14 25 0 24C14 23 17 20 19 1Z" fill="currentColor" stroke="none"/><path d="m4 10 7 7m15 14 7 7m-29 0 7-7M30 5v11m-5-5h10"/></svg>Starlit Noël</h1>
  <div class="tools">
+  <button id="music" aria-pressed="false" aria-label="背景音乐" title="播放音乐">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 17.6V6.7L20 4v11.3M8.5 10 20 7.3"/><ellipse cx="5.5" cy="17.8" rx="3" ry="2.25"/><ellipse cx="17" cy="15.6" rx="3" ry="2.25"/><path class="muted" d="M3 3l18 18"/></svg>
+  </button>
   <button id="reset" aria-label="复位" title="复位 · R"><svg viewBox="0 0 24 24"><path d="M4 4v6h6"/><path d="M4.5 9.7a8.1 8.1 0 1 1 .6 6.1"/></svg></button>
   <button id="save" aria-label="保存画面" title="保存画面 · S"><svg viewBox="0 0 24 24"><path d="M4 6.8h3l1.75-2.6h6.5L17 6.8h3c1.1 0 2 .9 2 2v9.1c0 1.1-.9 2-2 2H4a2 2 0 0 1-2-2V8.8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="12.9" r="4"/></svg></button>
   <button id="full" aria-label="沉浸全屏" title="沉浸全屏 · F" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8.6 3.8H4v4.6M15.4 3.8H20v4.6M8.6 20.2H4v-4.6m11.4 4.6H20v-4.6"/></svg></button>
@@ -53,6 +56,7 @@
 <div id="splash" aria-hidden="true"><i></i></div>
 <div id="toast" role="status"><span class="label" data-art="saved"></span></div>
 <button id="restore" aria-label="退出沉浸模式" title="退出沉浸模式"><svg viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></svg></button>
+<audio id="soundtrack" preload="metadata" loop playsinline src="assets/first-snow.mp3"></audio>
 <script>
 'use strict';
 (()=>{

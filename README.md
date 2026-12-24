@@ -17,15 +17,20 @@ A three-dimensional Christmas tree that comes apart into a rotating spiral galax
 | Scatter or gather | Double-tap the scene or use the gold button | Enter |
 | Stop between shapes | Drag the slider | Focus the slider and use the arrow keys |
 | Change colors | Choose a swatch | 1, 2, 3 |
+| Pause or resume music | Music note | Focus the button and press Enter |
 | Reset view | Curved arrow | R |
 | Save a PNG | Camera | S |
 | Immersive view | Corner icon | F |
 
+The original piano instrumental *First Snow* starts with your first tap, click, or keyboard interaction. It loops quietly and pauses in the background. Use the music note to pause or resume independently of the tree.
+
 ## Run and edit
 
-Open `index.html` directly in a browser. The page is self-contained and makes no network requests for runtime assets. The renderer uses WebGL 2 with a multiscale bloom pass, adjusts resolution on slower devices, and switches to a lighter Canvas 2D projection when WebGL 2 is unavailable.
+Open `index.html` directly in a browser and keep `assets/first-snow.mp3` alongside it in the assets folder. All files are local. Run `node build.mjs --standalone` for an offline copy with the audio embedded in `starlit-noel.html`.
 
-Edit the point geometry in `src/particles.js`, the motion and materials in `src/cloud.vert`, or the controls in `src/app.js`. Run `node build.mjs` to rebuild the standalone page. The build uses Node's standard library.
+The renderer uses WebGL 2 with a multiscale bloom pass, adjusts resolution on slower devices, and switches to a lighter Canvas 2D projection when WebGL 2 is unavailable.
+
+Edit the point geometry in `src/particles.js`, the motion and materials in `src/cloud.vert`, the controls in `src/app.js`, or the audio behavior in `src/music.js`. Run `node build.mjs` to rebuild the site. The build uses Node's standard library.
 
 The Chinese button labels were rendered from Microsoft YaHei at four times display size. Their masks are included in `assets/labels.css`. To change them, edit `labels.mjs` and run it with Chrome, playwright-core and that font installed before rebuilding.
 
